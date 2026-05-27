@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Based Life Cycle Assessment</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background:#f4f7fa;
+      margin:0;
+      padding:0;
+    }
+
+    .container{
+      width:90%;
+      max-width:1000px;
+      margin:30px auto;
+      background:white;
+      padding:25px;
+      border-radius:10px;
+      box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+    }
+
+    h1{
+      text-align:center;
+      color:#0b4f6c;
+    }
+
+    h2{
+      color:#0b4f6c;
+    }
+
+    .input-group{
+      margin-bottom:15px;
+    }
+
+    label{
+      display:block;
+      margin-bottom:5px;
+      font-weight:bold;
+    }
+
+    input, select{
+      width:100%;
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:5px;
+    }
+
+    button{
+      width:100%;
+      padding:12px;
+      background:#0b4f6c;
+      color:white;
+      border:none;
+      border-radius:5px;
+      font-size:16px;
+      cursor:pointer;
+      margin-top:15px;
+    }
+
+    button:hover{
+      background:#073b4c;
+    }
+
+    .results{
+      margin-top:30px;
+      padding:20px;
+      background:#eef6ff;
+      border-radius:10px;
+    }
+
+    canvas{
+      margin-top:20px;
+    }
+
+    .suggestion{
+      margin-top:20px;
+      padding:15px;
+      background:#e8ffe8;
+      border-left:5px solid green;
+      border-radius:5px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>AI Based Life Cycle Assessment</h1>
+
+  <div class="input-group">
+    <label>Select Material</label>
+    <select id="material">
+      <option value="Copper">Copper</option>
+      <option value="Iron">Iron</option>
+      <option value="Aluminum">Aluminum</option>
+    </select>
+  </div>
+
+  <div class="input-group">
+    <label>Extraction Energy (MJ)</label>
+    <input type="number" id="extraction" value="30">
+  </div>
+
+  <div class="input-group">
+    <label>Manufacturing Energy (MJ)</label>
+    <input type="number" id="manufacturing" value="20">
+  </div>
+
+  <div class="input-group">
+    <label>Transportation Energy (MJ)</label>
+    <input type="number" id="transportation" value="5">
+  </div>
+
+  <div class="input-group">
+    <label>End-of-Life Energy (MJ)</label>
+    <input type="number" id="endoflife" value="2">
+  </div>
+
+  <button onclick="calculateLCA()">Calculate LCA</button>
+
+  <div class="results" id="results" style="display:none;">
+
+    <h2>Results</h2>
+
+    <p><strong>Total Energy Consumption:</strong>
+      <span id="totalEnergy"></span> MJ
+    </p>
+
+    <p><strong>Total CO₂ Emissions:</strong>
+      <span id="totalCO2"></span> kg CO₂
+    </p>
+
+    <canvas id="myChart"></canvas>
+
+    <div class="suggestion">
+      <h3>AI-Based Sustainability Suggestions</h3>
+      <p id="suggestionText"></p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+let chart;
+
+function calculateLCA(){
+
+  const material = document.getElementById("material").value;
+
+  const extraction =
+    parseFloat(document.getElementById("extraction").value);
+
+  const manufacturing =
+    parseFloat(document.getElementById("manufacturing").value);
+
+  const transportation =
+    parseFloat(document.getElementById("transportation").value);
+
+  const endoflife =
+    parseFloat(document.getElementById("endoflife").value);
+
+  const emissionFactor = 0.07;
+
+  const totalEnergy =
+    extraction +
+    manufacturing +
+    transportation +
+    endoflife;
+
+  const co2Extraction = extraction * emissionFactor;
+  const co2Manufacturing = manufacturing * emissionFactor;
+  const co2Transportation = transportation * emissionFactor;
+  const co2Endoflife = endoflife * emissionFactor;
+
+  const totalCO2 =
+    co2Extraction +
+    co2Manufacturing +
+    co2Transportation +
+    co2Endoflife;
+
+  document.getElementById("results").style.display = "block";
+
+  document.getElementById("totalEnergy").innerHTML =
+    totalEnergy.toFixed(2);
+
+  document.getElementById("totalCO2").innerHTML =
+    totalCO2.toFixed(2);
+
+  let suggestion = "";
+
+  if(material === "Copper"){
+    suggestion =
+      "Copper is highly recyclable. Reuse copper wiring, electrical components, and industrial scrap to reduce mining impact.";
+  }
+
+  else if(material === "Iron"){
+    suggestion =
+      "Iron can be recycled into construction materials, machine parts, and automotive components to reduce carbon emissions.";
+  }
+
+  else if(material === "Aluminum"){
+    suggestion =
+      "Aluminum recycling saves up to 95% energy compared to primary production. Recycle beverage cans, frames, and industrial scrap.";
+  }
+
+  document.getElementById("suggestionText").innerHTML =
+    suggestion;
+
+  const ctx = document.getElementById("myChart");
+
+  if(chart){
+    chart.destroy();
+  }
+
+  chart = new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+      labels: [
+        'Extraction',
+        'Manufacturing',
+        'Transportation',
+        'End of Life'
+      ],
+
+      datasets: [{
+
+        label: 'CO₂ Emissions (kg)',
+
+        data: [
+          co2Extraction,
+          co2Manufacturing,
+          co2Transportation,
+          co2Endoflife
+        ],
+
+        borderWidth: 1
+      }]
+    },
+
+    options: {
+      responsive: true,
+
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
